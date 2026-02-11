@@ -11,6 +11,6 @@ public class WikiScrapper {
     }
 
     public void scrap(String link) {
-        //TODO
+        reader.read(link).ifPresent(store::save);
     }
 }
