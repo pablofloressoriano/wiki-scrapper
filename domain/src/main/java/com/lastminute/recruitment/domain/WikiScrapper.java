@@ -1,5 +1,7 @@
 package com.lastminute.recruitment.domain;
 
+import com.lastminute.recruitment.domain.error.WikiPageNotFound;
+
 public class WikiScrapper {
 
     private final WikiReader reader;
@@ -11,7 +13,9 @@ public class WikiScrapper {
     }
 
     public void scrap(String link) {
-        reader.read(link).ifPresent(store::save);
-        //If read returns empty, return 404
+        WikiPage page = reader.read(link)
+                .orElseThrow(() -> new WikiPageNotFound(link));
+
+        store.save(page);
     }
 }
