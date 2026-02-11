@@ -12,5 +12,6 @@ public class WikiScrapper {
 
     public void scrap(String link) {
         reader.read(link).ifPresent(store::save);
+        //If read returns empty, return 404
     }
 }

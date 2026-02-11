@@ -1,5 +1,7 @@
 package com.lastminute.recruitment.domain;
 
+import com.lastminute.recruitment.domain.error.WikiPageNotFound;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -20,7 +22,7 @@ class WikiScrapperTest {
     @Mock
     private WikiPageStore mockStore;
 
-    @org.junit.jupiter.api.Test
+    @Test
     void shouldScrapAndStoreOnePageWhenNoLinksFound() {
         WikiPage pageWithoutLinks = new WikiPage("Title", "Hi this is Pablo! :)",
                 "http://wikiscrapper.test/site1", Collections.emptyList());
@@ -33,5 +35,23 @@ class WikiScrapperTest {
 
         verify(mockStore).save(pageWithoutLinks);
     }
+
+    @Test
+    void shouldThrowWikiPageNotFoundWhenRootPageDoesNotExist() {
+        WikiScrapper scrapper = new WikiScrapper(mockReader, mockStore);
+
+        when(mockReader.read("http://wikiscrapper.test/nonexistent")).thenReturn(Optional.empty());
+
+        WikiPageNotFound exception =
+                assertThrows(WikiPageNotFound.class, () -> scrapper.scrap("http://wikiscrapper.test/nonexistent"));
+
+        assertTrue(exception.getMessage().contains("nonexistent"));;
+    }
+
+    /*
+    * OTHER TEST CASES:
+    * - shouldScrapAndStoreMultiplePagesWhenMultipleLinksFound
+    * - shouldThrowWikiPageNotFoundWhenRootPageDoesNotExist
+    * */
 
 }
