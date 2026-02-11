@@ -20,27 +20,27 @@ public class WikiScrapper {
 
         store.save(firstPage);
 
-        Set<String> visitedUrls = new HashSet<>();
-        Queue<String> urlsToVisit = new LinkedList<>();
+        Set<String> discoveredUrls = new HashSet<>();
+        Queue<String> pendingUrls = new LinkedList<>();
 
-        visitedUrls.add(firstPage.getSelfLink());
+        discoveredUrls.add(firstPage.getSelfLink());
 
         firstPage.getLinks().forEach(url -> {
-            if (!visitedUrls.contains(url)) {
-                visitedUrls.add(url);
-                urlsToVisit.add(url);
+            if (!discoveredUrls.contains(url)) {
+                discoveredUrls.add(url);
+                pendingUrls.add(url);
             }
         });
 
-        while (!urlsToVisit.isEmpty()) {
-            String nextLink = urlsToVisit.poll();
+        while (!pendingUrls.isEmpty()) {
+            String nextLink = pendingUrls.poll();
             reader.read(nextLink).ifPresent(page -> {
                 store.save(page);
 
                 page.getLinks().forEach(url -> {
-                    if (!visitedUrls.contains(url)) {
-                        visitedUrls.add(url);
-                        urlsToVisit.add(url);
+                    if (!discoveredUrls.contains(url)) {
+                        discoveredUrls.add(url);
+                        pendingUrls.add(url);
                     }
                 });
             });
