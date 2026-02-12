@@ -1,5 +1,6 @@
 package com.lastminute.recruitment;
 
+import com.lastminute.recruitment.client.HtmlWikiClient;
 import com.lastminute.recruitment.client.JsonWikiClient;
 import com.lastminute.recruitment.domain.WikiScrapper;
 import com.lastminute.recruitment.persistence.WikiPageRepository;
@@ -15,6 +16,10 @@ public class WikiScrapperConfiguration {
     public JsonWikiClient jsonWikiReader() {
         return new JsonWikiClient();
     }
+
+    @Bean
+    @Profile("html")
+    public HtmlWikiClient htmlWikiReader() { return new HtmlWikiClient(); }
 
     @Bean
     public WikiPageRepository wikiPageRepository() {
