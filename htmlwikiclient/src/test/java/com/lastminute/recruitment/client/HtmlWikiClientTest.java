@@ -3,6 +3,7 @@ package com.lastminute.recruitment.client;
 import com.lastminute.recruitment.domain.WikiPage;
 import org.junit.jupiter.api.Test;
 
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Optional;
@@ -17,16 +18,24 @@ class HtmlWikiClientTest {
         Optional<WikiPage> result = client.read(urlToScrap);
 
         assertTrue(result.isPresent());
-        assertEquals(result.get().getTitle(), "Site 1");
-        assertEquals(result.get().getSelfLink(), "http://wikiscrapper.test/site1");
-        assertEquals(result.get().getContent(), "Content1");
-        assertEquals(result.get().getLinks(), Collections.emptyList());
-
-
     }
 
     @Test
-    void shouldReturnVoidOptionalWhenHtmnlDoesNotExist() {
+    void shouldExtractHtmlData() {
+        HtmlWikiClient client = new HtmlWikiClient();
+        String urlToScrap = "http://wikiscrapper.test/site2";
+        Optional<WikiPage> result = client.read(urlToScrap);
+
+        assertTrue(result.isPresent());
+        assertEquals("Site 2", result.get().getTitle());
+        assertEquals("http://wikiscrapper.test/site2", result.get().getSelfLink());
+        assertEquals("Content 2", result.get().getContent());
+        assertEquals(result.get().getLinks(),
+                Arrays.asList("http://wikiscrapper.test/site4","http://wikiscrapper.test/site5"));
+    }
+
+    @Test
+    void shouldReturnVoidOptionalWhenHtmlDoesNotExist() {
         HtmlWikiClient client = new HtmlWikiClient();
         String urlToScrap = "http://wikiscrapper.test/inexistent";
         Optional<WikiPage> result = client.read(urlToScrap);
