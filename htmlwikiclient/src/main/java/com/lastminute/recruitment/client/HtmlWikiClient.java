@@ -4,19 +4,15 @@ import com.lastminute.recruitment.domain.WikiPage;
 import com.lastminute.recruitment.domain.error.WikiPageParseException;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
-import org.jsoup.nodes.Node;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 public class HtmlWikiClient {
-    // this should have a method that returns a Html representation of a Wikipedia page
 
     public Optional<WikiPage> read(String url) {
-        Optional<WikiPage> result = Optional.empty();
         String filename = extractFilename(url);
 
         InputStream inputStream = getClass().getResourceAsStream("/wikiscrapper/" + filename);
@@ -29,20 +25,29 @@ public class HtmlWikiClient {
             Document document = Jsoup.parse(inputStream, "UTF-8", "");
             return Optional.of(buildWikiPage(document));
         } catch (IOException e) {
-            throw new WikiPageParseException(url, e.getMessage());
+            throw new WikiPageParseException(url, e);
         }
     }
 
     private WikiPage buildWikiPage(Document document) {
-        String title = document.title();
-        String content = document.select("p.content").text();
-        String selfLink = document.select("meta").attr("selfLink");
+        return new WikiPage(document.title(),
+                extractContent(document),
+                extractSelfLink(document),
+                extractLinks(document));
+    }
 
-        List<String> links = document.select("ul.links a[href]").stream()
+    private List<String> extractLinks(Document document) {
+        return document.select("ul.links a[href]").stream()
                 .map(elem -> elem.attr("abs:href"))
                 .toList();
+    }
 
-        return new WikiPage(title, content, selfLink, links);
+    private String extractSelfLink(Document document) {
+        return document.select("meta").attr("selfLink");
+    }
+
+    private String extractContent(Document document) {
+        return document.select("p.content").text();
     }
 
     private String extractFilename(String url) {
