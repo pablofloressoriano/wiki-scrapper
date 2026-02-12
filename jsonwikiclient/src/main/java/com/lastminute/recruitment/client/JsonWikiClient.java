@@ -1,5 +1,12 @@
 package com.lastminute.recruitment.client;
 
+import com.lastminute.recruitment.domain.WikiPage;
+
+import java.util.Optional;
+
 public class JsonWikiClient {
-    // this should have a method that returns a Json representation of a Wikipedia page
+    public Optional<WikiPage> read(String url) {
+        // TODO
+        return Optional.empty();
+    }
 }
