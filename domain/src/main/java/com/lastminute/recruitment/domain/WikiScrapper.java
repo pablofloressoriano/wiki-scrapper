@@ -25,25 +25,24 @@ public class WikiScrapper {
 
         discoveredUrls.add(firstPage.getSelfLink());
 
-        firstPage.getLinks().forEach(url -> {
-            if (!discoveredUrls.contains(url)) {
-                discoveredUrls.add(url);
-                pendingUrls.add(url);
-            }
-        });
+        enqueueNewLinks(firstPage.getLinks(), discoveredUrls, pendingUrls);
 
         while (!pendingUrls.isEmpty()) {
             String nextLink = pendingUrls.poll();
             reader.read(nextLink).ifPresent(page -> {
                 store.save(page);
 
-                page.getLinks().forEach(url -> {
-                    if (!discoveredUrls.contains(url)) {
-                        discoveredUrls.add(url);
-                        pendingUrls.add(url);
-                    }
-                });
+                enqueueNewLinks(page.getLinks(), discoveredUrls, pendingUrls);
             });
         }
+    }
+
+    private void enqueueNewLinks(List<String> links, Set<String> discoveredUrls, Queue<String> pendingUrls) {
+        links.forEach(url -> {
+            if (!discoveredUrls.contains(url)) {
+                discoveredUrls.add(url);
+                pendingUrls.add(url);
+            }
+        });
     }
 }
