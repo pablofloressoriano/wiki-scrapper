@@ -2,6 +2,8 @@ package com.lastminute.recruitment;
 
 import com.lastminute.recruitment.client.HtmlWikiClient;
 import com.lastminute.recruitment.client.JsonWikiClient;
+import com.lastminute.recruitment.domain.WikiPageStore;
+import com.lastminute.recruitment.domain.WikiReader;
 import com.lastminute.recruitment.domain.WikiScrapper;
 import com.lastminute.recruitment.persistence.WikiPageRepository;
 import org.springframework.context.annotation.Bean;
@@ -27,7 +29,7 @@ public class WikiScrapperConfiguration {
     }
 
     @Bean
-    public WikiScrapper wikiScrapper() {
-        return new WikiScrapper();
+    public WikiScrapper wikiScrapper(WikiReader reader, WikiPageStore store) {
+        return new WikiScrapper(reader, store);
     }
 }

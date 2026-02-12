@@ -13,6 +13,7 @@ import java.util.Optional;
 
 public class HtmlWikiClient implements WikiReader {
 
+    @Override
     public Optional<WikiPage> read(String url) {
         String filename = extractFilename(url);
 
