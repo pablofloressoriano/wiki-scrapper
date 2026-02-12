@@ -1,6 +1,7 @@
 package com.lastminute.recruitment.client;
 
 import com.lastminute.recruitment.domain.WikiPage;
+import com.lastminute.recruitment.domain.WikiReader;
 import com.lastminute.recruitment.domain.error.WikiPageParseException;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
@@ -10,7 +11,7 @@ import java.io.InputStream;
 import java.util.List;
 import java.util.Optional;
 
-public class HtmlWikiClient {
+public class HtmlWikiClient implements WikiReader {
 
     public Optional<WikiPage> read(String url) {
         String filename = extractFilename(url);
